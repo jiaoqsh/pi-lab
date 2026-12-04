@@ -112,10 +112,9 @@
         "deploy"
       ],
       "items": [
-        "system: You are a coding assistant.\n\n<mode>read-only</mode>",
+        "system: You are a coding assistant.\n\nDeployments are now allowed.\n\n<mode>deploy</mode>",
         "user: What is in README.md?",
         "assistant: It describes the project.",
-        "system: Deployments are now allowed.\n\nUpdated system prompt section \"mode\":\n\n<mode>deploy</mode>",
         "user: Deploy the api."
       ]
     },
@@ -125,9 +124,10 @@
         "deploy"
       ],
       "items": [
-        "system: You are a coding assistant.\n\nDeployments are now allowed.\n\n<mode>deploy</mode>",
+        "system: You are a coding assistant.\n\n<mode>read-only</mode>",
         "user: What is in README.md?",
         "assistant: It describes the project.",
+        "system: Deployments are now allowed.\n\nUpdated system prompt section \"mode\":\n\n<mode>deploy</mode>",
         "user: Deploy the api."
       ]
     },
