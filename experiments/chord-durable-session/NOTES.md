@@ -6,7 +6,7 @@
 
 | File | Role |
 |---|---|
-| `core.ts` | Host kinds `Server` and `SessionHost({ id })`, principals (`owner`, `viewer` of one session), the `Chat` contract (`remote`, variants `owner` with `send` and `viewer` without), the `Agent` harness object (`local`, empty params), the Chord table `deploy.audit` |
+| `core.ts` | Host kinds `Server` and `SessionHost({ id })`, principals (`owner`, `viewer` of one session), the `Chat` contract (`remote`, one shape with a `speak` tick that gives `send`; variants `owner` and `viewer` until 1.6.1), the `Agent` harness object (`local`, empty params), the Chord table `deploy.audit` |
 | `worker.ts` | A session's process. `Agent` opens the Harness with `self.open` on `StoreStorage.open(store, Agent.name)`, follows the root conversation with `self.follow(observeConversation)` and derives a transcript. A `deploy` tool (`replay: "safe"`, a memo per step) writes each step to a log (the outside world), to the Chord table and to Durable's memo. The faux model calls `deploy`, then answers `Deployed api.` once the tool result is in its context |
 | `run.ts` | The server and its route, an owner and a viewer client, the scenario, then a reopen of `s1.sqlite` |
 
@@ -23,13 +23,17 @@ The run holds step 3 back (a gate file) until it has killed the first worker, an
 
 | Scenario | Result |
 |---|---|
-| owner and viewer `get(Chat, { session: "s1" })` | one worker; `owner` and `viewer` variants; the viewer's forced `send` is refused `invalid/member` |
+| owner and viewer `get(Chat, { session: "s1" })` | one worker; `owner` and `viewer` variants; the viewer's forced `send` is refused `invalid/member` (1.8.0: the owner is granted `speak` and `send`, the viewer nothing and has no `send`) |
 | owner sends "Deploy api"; worker SIGKILLed after step 2 | the log has steps 1 and 2 from worker#1; the viewer's transcript already shows the user entry and the tool call |
 | after the kill | both references go `live → loading → live`; the route forks worker#2; the Harness resumes the tool task: `step 1: skipped (memo)`, `step 2: skipped (memo)`, `step 3: done`; the model answers; each step ran once across two processes |
 | `s1.sqlite` reopened after shutdown | Durable's tables (`conversations`, `entries`, `tasks`, ...) and Chord's `deploy.audit` side by side under the owner `session.agent`, in one archive; audit rows 1 and 2 from worker#1, 3 from worker#2 |
 | host errors | none |
 
 **Without `harness.resume()` the session stalls.** In the first version, the second worker opened the Harness and the route, the references and the view all recovered, but the tool task never ran again: the transcript stopped at the tool call. Work a crash left "stays pending" until `resume()` starts the scheduler, or until a submit or a wait starts it ([README, Persist and Resume](https://github.com/earendil-works/pi/blob/v1.5.0/packages/durable/README.md#persist-and-resume)). A CLI that resubmits with the same `requestId` (as [durable-crash](../durable-crash/NOTES.md) does) never notices this. A worker that a route reopens because a client holds a reference has nobody who submits, so its harness object must call `resume()` itself.
+
+## Changed in 1.7.0 and 1.8.0: ticks instead of variants
+
+The tracking run failed at declaration: `chat: unknown key "variants"`. Same cause and migration as [chord-server-worker](../chord-server-worker/NOTES.md#changed-in-170-and-180-variants-are-gone-ticks-say-who-may-call-what): `Chat` declares `ticks: { speak: { gives: ["send"] } }`, and the worker serves it with an `admit` that grants `speak` to the owner. The owner's reference is granted `send` and `speak`; the viewer's is granted nothing and has no `send`. Everything after scenario 1 is unchanged: the kill between steps 2 and 3, the re-fork, the resumed tool task (`step 1: skipped (memo)`, `step 2: skipped (memo)`, `step 3: done`), and one `s1.sqlite` holding both layers.
 
 ## Changed in 1.5.1: v2 is the package root; the crash point was racy
 
@@ -47,7 +51,7 @@ That is the limit below (a crash between the side effect and the memo reruns the
 
 ## How it works
 
-- **Layer 5 decides where the agent runs and who reaches it.** `Chat { session }` resolves to `SessionHost({ id })`; the server authorizes, then forks the worker for it. The link stamps the principal, and the `Chat` factory picks the variant from it. Neither client names a process.
+- **Layer 5 decides where the agent runs and who reaches it.** `Chat { session }` resolves to `SessionHost({ id })`; the server authorizes, then forks the worker for it. The link stamps the principal, and the `Chat` admission grants `speak` from it (before 1.7.0, the factory picked a variant). Neither client names a process.
 - **Layer 4 decides what survives.** Before `execute()` runs, the tool task commits its intent with `replay: "safe"`. Each finished step is a memo, so a rerun skips it. The tool author makes the promise; Durable stores it.
 - **They meet in three calls, all in the `Agent` factory:**
   1. `self.open(() => Harness.open(await StoreStorage.open(store, Agent.name), ...))`: the Harness is a native of a persistent Chord object. It opens when the object activates and closes when the object ends.

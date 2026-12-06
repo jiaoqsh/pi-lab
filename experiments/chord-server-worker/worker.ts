@@ -3,7 +3,7 @@
 // server over the IPC channel it was forked with.
 import { join } from "node:path";
 import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
-import { constant, createHost, defineFacet, ipcLink, openStore, sqliteBackend } from "@earendil-works/chord";
+import { allow, constant, createHost, defineFacet, ipcLink, openStore, sqliteBackend } from "@earendil-works/chord";
 import { openNodeSqliteDatabase } from "@earendil-works/chord/sqlite/node";
 import { NoteStore, Notes, NotesDoc, type P, Project } from "./core.ts";
 
@@ -19,7 +19,7 @@ const link = ipcLink(process as Parameters<typeof ipcLink>[0]);
 const facet = defineFacet<P>((host) => {
 	// The persisted data, once per worker.
 	host.serve(NoteStore, (_params, self) => {
-		const doc = self.state(NotesDoc);
+		const doc = self.document(NotesDoc);
 		return {
 			list: doc,
 			add: async ({ text }, ctx) => {
@@ -30,15 +30,16 @@ const facet = defineFacet<P>((host) => {
 			},
 		};
 	});
-	// One view per (project, principal): the variant decides what the caller may do.
-	host.serve(Notes, (_params, principal, self) => {
-		const store = self.get(NoteStore, {});
-		const worker = constant({ pid: process.pid });
-		if (principal.kind === "owner") {
-			return { variant: "editor", members: { list: store.list, worker, add: (args, ctx) => store.add(args, ctx) } };
-		}
-		return { variant: "reader", members: { list: store.list, worker } };
-	});
+	// One object per (project, principal): the admission grants `write` to the owner only, and Chord exposes `add`
+	// only where it was granted.
+	host.serve(
+		Notes,
+		(_params, _principal, _admitted, self) => {
+			const store = self.get(NoteStore, {});
+			return { list: store.list, worker: constant({ pid: process.pid }), add: (args, ctx) => store.add(args, ctx) };
+		},
+		{ admit: (_params, principal) => constant(principal.kind === "owner" ? allow({ granted: ["write"] }) : allow({})) },
+	);
 });
 
 const store = await openStore(sqliteBackend(await openNodeSqliteDatabase(join(directory, `${project}.sqlite`))), context);

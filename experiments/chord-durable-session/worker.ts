@@ -4,7 +4,7 @@
 import { appendFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
-import { constant, createHost, defineFacet, ipcLink, openStore, sqliteBackend } from "@earendil-works/chord";
+import { allow, constant, createHost, defineFacet, ipcLink, openStore, sqliteBackend } from "@earendil-works/chord";
 import { openNodeSqliteDatabase } from "@earendil-works/chord/sqlite/node";
 import type { Message } from "@earendil-works/pi-ai";
 import { createModels } from "@earendil-works/pi-ai/models";
@@ -107,18 +107,15 @@ const facet = defineFacet<P>((host) => {
 			},
 		};
 	});
-	// One view per (session, principal): the owner may send, a viewer only reads.
-	host.serve(Chat, (_params, principal, self) => {
-		const agent = self.get(Agent, {});
-		const worker = constant({ pid: process.pid });
-		if (principal.kind === "owner") {
-			return {
-				variant: "owner",
-				members: { transcript: agent.transcript, worker, send: (args, ctx) => agent.send(args, ctx) },
-			};
-		}
-		return { variant: "viewer", members: { transcript: agent.transcript, worker } };
-	});
+	// One object per (session, principal): the admission grants `speak` (and with it `send`) to the owner only.
+	host.serve(
+		Chat,
+		(_params, _principal, _admitted, self) => {
+			const agent = self.get(Agent, {});
+			return { transcript: agent.transcript, worker: constant({ pid: process.pid }), send: (args, ctx) => agent.send(args, ctx) };
+		},
+		{ admit: (_params, principal) => constant(principal.kind === "owner" ? allow({ granted: ["speak"] }) : allow({})) },
+	);
 });
 
 const store = await openStore(sqliteBackend(await openNodeSqliteDatabase(join(directory, `${session}.sqlite`))), context);

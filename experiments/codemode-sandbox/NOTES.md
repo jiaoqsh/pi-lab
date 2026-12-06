@@ -17,7 +17,7 @@
 | `while (true) {}` | `kind: timeout` | Host sets a `SharedArrayBuffer` flag polled by the VM's interrupt handler, then terminates the worker |
 | Allocate until it breaks | `InternalError: out of memory`, host unaffected | `memoryLimitBytes` (pi uses 256 MB) |
 | `JSON.stringify(tools.x())` without `await` | **`"{}"`, no error** | A promise serializes to `{}` |
-| `const tools = 1` | `SyntaxError: invalid redefinition of parameter name` | The script is the body of `async (tools, console) => {…}` |
+| `const tools = 1` | until 1.7.0: `SyntaxError: invalid redefinition of parameter name`. 1.8.0: returns `1` | The script was the body of `async (tools, console) => {…}`; 1.8.0 lets a local declaration shadow the global (below) |
 | `Array.prototype.toJSON = …` | 1.0.4: ignored, `JSON.stringify([1, 2])` is `"[1,2]"`. 1.0.2: the patch took effect (`"patched"`) | 1.0.4 freezes built-ins before the script runs; per pi's changelog such patches could crash the host and leave `execute()` unsettled ([#10444](https://github.com/earendil-works/pi/issues/10444)). The crash itself was not reproduced here |
 
 ## How it works
@@ -36,7 +36,17 @@ Source (v1.0.0): [`runtime/worker.ts`](https://github.com/earendil-works/pi/blob
 
 ## The missing-await gap
 
-The last two rows matter in practice: in [e2e-mcp-discovery](../e2e-mcp-discovery/NOTES.md) every DeepSeek run that used codemode wrote `searchTools(...)` without `await` and got `{}`. pi 1.0's prompt shrink (commit `6f1072cc0`) removed "resolves to" and `await searchTools(query)` from the codemode tool description, so the description no longer says these helpers are async. A local patch that makes `Promise.prototype.toJSON` throw an "add await" hint fixed recovery in one turn; it was not upstreamed (low impact).
+The `missing-await-stringify` and `declare-tools-variable` rows matter in practice: in [e2e-mcp-discovery](../e2e-mcp-discovery/NOTES.md) DeepSeek runs that used codemode wrote `searchTools(...)` without `await` and got `{}`, or named a variable `tools` and got a SyntaxError.
+
+- **The description.** pi 1.0's prompt shrink (commit `6f1072cc0`) removed "resolves to" and `await searchTools(query)` from the codemode tool description. pi 1.1.0 put the `await`s back ([codemode-await-ab](../codemode-await-ab/NOTES.md): 13/20 runs serialized a promise before, 0/20 after).
+- **The sandbox.** A promise still serializes to `"{}"` with no error (this scenario, unchanged through 1.8.0). A local patch that makes `Promise.prototype.toJSON` throw an "add await" hint fixed recovery in one turn; it was not upstreamed (low impact).
+- **`const tools`.** Fixed in 1.8.0 (commit `771a327f9`, [#11878](https://github.com/earendil-works/pi/pull/11878)): "a local declaration now shadows the global like any other name". It had cost about half of the DeepSeek runs a turn with either description.
+
+## Changed in 1.8.0
+
+`declare-tools-variable` now succeeds: `const tools = 1; return tools;` returns `1` instead of failing with `SyntaxError: invalid redefinition of parameter name`. The pi-codemode changelog:
+
+> Fixed scripts that declare `const` or `let` named `tools` or `console` (`const tools = await searchTools(...)`) failing with `SyntaxError: invalid redefinition of parameter name` before they ran; a local declaration now shadows the global like any other name
 
 ## Watch on upgrades
 

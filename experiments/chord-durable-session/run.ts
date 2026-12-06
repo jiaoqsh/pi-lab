@@ -15,11 +15,9 @@ import {
 	type Address,
 	createHost,
 	type Host,
-	isChordError,
 	ipcLink,
 	memoryLinkPair,
 	openStore,
-	type Reference,
 	type RefState,
 	sqliteBackend,
 } from "@earendil-works/chord";
@@ -93,13 +91,13 @@ const effects = () => lines(sideEffects);
 /** Pids differ per run: name them by fork order. */
 const named = (text: string) => pids.reduce((t, pid, i) => t.replaceAll(String(pid), `worker#${i + 1}`), text);
 
-type OwnerChat = Extract<Reference<typeof Chat>, { variant: "owner" }>;
 const result: Record<string, unknown> = {};
 
 // 1. Both clients hold Chat { s1 }; the server routes the address to a fresh worker.
 const ownerChat = await owner.get(Chat, { session: "s1" }, context);
 const viewerChat = await viewer.get(Chat, { session: "s1" }, context);
-if (ownerChat.variant !== "owner") throw new Error("the owner should get the owner variant");
+const send = ownerChat.send;
+if (send === undefined) throw new Error("the owner should be granted send");
 const ownerStates: RefState["kind"][] = [ownerChat.state.value.kind];
 const viewerStates: RefState["kind"][] = [viewerChat.state.value.kind];
 const ownerStateWatch = await ownerChat.state.watch(context);
@@ -115,21 +113,17 @@ const viewerKinds: string[] = [];
 viewerTranscriptWatch.start(async (call) => {
 	if (call.kind === "value") viewerKinds.push(call.value.entries.map((e) => e.kind).join(","));
 });
-let viewerSend: unknown = "accepted";
-try {
-	await (viewerChat as unknown as OwnerChat).send({ text: "deploy it twice" }, context);
-} catch (error) {
-	viewerSend = isChordError(error) ? { code: error.code, reason: error.reason ?? null } : String(error);
-}
 result["1. owner and viewer hold Chat { s1 }"] = {
-	ownerVariant: ownerChat.variant,
-	viewerVariant: viewerChat.variant,
-	viewerSend,
+	// The ticks granted and the members they give, in a stable order.
+	ownerGranted: [...ownerChat.granted].sort(),
+	viewerGranted: [...viewerChat.granted].sort(),
+	// A member no granted tick gives is absent from the reference: there is nothing to call.
+	viewerHasSend: viewerChat.send !== undefined,
 	sameWorker: ownerChat.worker.value.pid === viewerChat.worker.value.pid,
 };
 
 // 2. The owner asks; the model calls deploy; the worker dies after step 2.
-await ownerChat.send({ text: "Deploy api" }, context);
+await send({ text: "Deploy api" }, context);
 // Kill only once step 2's audit row and memo are committed and the viewer has the tool call: the log line alone
 // comes before both commits, and a kill there reruns step 2 in the second worker.
 await until(() => lines(committed), (steps) => steps.length === 2, "steps 1 and 2 committed");

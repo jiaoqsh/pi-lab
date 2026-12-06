@@ -47,6 +47,17 @@ The storage suite grew from 25 to 32 cases; all three storages pass 32/32. Four 
 
 When one batch is refused, the batches before it are stored and none after it. The other new cases: a commit is received once before `commit()` resolves, and never a refused one; `continue` submissions (`submit({ type: "continue" })`, a run without a user message) have no entry and are never queued; a creation and a change of one document in one commit are refused. In the env suite, `watch stops reporting once closed` became `... once stopped`, since `FileWatcher.close(context)` is now `stop(context)`.
 
+## Changed in 1.6.0 and 1.8.0
+
+The storage suite went from 32 to 33 cases in 1.6.0 and back to 32 in 1.8.0; all three storages pass every case, and the env suite is unchanged (24).
+
+- **Added in 1.6.0**: `round-trips sleeps on signals, any waits, and wakes` (commit `473515f9c`, "suspendable work: signals, tools that park, gates, hook tasks"). It stores and reads back the new task shapes: a sleep on signals with `until` optional, a wait with `policy: "any"`, and a woken task's `state.wake`. The changelog:
+
+  > A sleep may wait for signals (`{ status: "sleeping", signals, until? }`) and ends at whichever comes first; a wait may use `policy: "any"` to resume once one task in `on` ends.
+
+  1.6.0 also bumps `pi.tool` to version 4 and `pi.generation` to 3: "a database written by this version is not meant to be opened by an older Harness".
+- **Removed in 1.8.0**: `keeps indexed string identities lossless` (commit `21b2e786c`, "store indexed strings as plain text"). Indexed strings (task kinds, submission request IDs, document kinds and keys) were stored as JSON string literals to keep lone UTF-16 surrogates lossless, so a hand-written query had to say `kind = '"pi.tool"'`. The commit found none in a scan of 343 stores; they are now plain text, and SQLite migrates to schema version 3. A migration refuses a stored value with a lone surrogate or NUL.
+
 ## Watch on upgrades
 
 - New case names in `suites` show what pi now requires of every environment or storage.

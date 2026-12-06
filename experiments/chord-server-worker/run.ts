@@ -3,7 +3,7 @@
 //
 //   clients (owner, guest) ── memory links ──▶ server ── route Project → fork worker.ts, IPC link ──▶ worker p1, p2
 //
-// Scenarios: routing by address, principals and variants, a client watching a worker's commits through the relay,
+// Scenarios: routing by address, principals and granted ticks, a client watching a worker's commits through the relay,
 // one process per project, authorization at the route, and a worker crash followed by a re-resolve that finds the
 // persisted notes again.
 import { fork } from "node:child_process";
@@ -16,7 +16,6 @@ import {
 	ipcLink,
 	isChordError,
 	memoryLinkPair,
-	type Reference,
 	type RefState,
 } from "@earendil-works/chord";
 import { emit, log, scratchDir } from "../../lib/experiment.ts";
@@ -83,9 +82,8 @@ function until<T>(read: () => T, done: (value: T) => boolean, label: string, ms 
 }
 
 const result: Record<string, unknown> = {};
-type Editor = Extract<Reference<typeof Notes>, { variant: "editor" }>;
 
-// 1. Routing and variants: both clients ask for Notes { p1 }; the server routes by address to worker p1.
+// 1. Routing and ticks: both clients ask for Notes { p1 }; the server routes by address to worker p1.
 const ownerP1 = await owner.get(Notes, { project: "p1" }, context);
 const guestP1 = await guest.get(Notes, { project: "p1" }, context);
 const guestSeen: string[][] = [];
@@ -93,21 +91,17 @@ const guestWatch = await guestP1.list.watch(context);
 guestWatch.start(async (call) => {
 	if (call.kind === "value") guestSeen.push([...call.value.items]);
 });
-if (ownerP1.variant !== "editor") throw new Error("owner should get the editor variant");
-await ownerP1.add({ text: "buy milk" }, context);
-await ownerP1.add({ text: "call bob" }, context);
+const addP1 = ownerP1.add;
+if (addP1 === undefined) throw new Error("the owner should be granted add");
+await addP1({ text: "buy milk" }, context);
+await addP1({ text: "call bob" }, context);
 await until(() => guestP1.list.value.items.length, (n) => n === 2, "the guest to see two notes");
-// The reader variant has no `add`: force the call through the editor's type to see what the worker answers.
-let guestAdd: unknown = "accepted";
-try {
-	await (guestP1 as unknown as Editor).add({ text: "from the guest" }, context);
-} catch (error) {
-	guestAdd = isChordError(error) ? { code: error.code, reason: error.reason ?? null } : String(error);
-}
 result["1. owner and guest hold Notes { p1 }"] = {
-	ownerVariant: ownerP1.variant,
-	guestVariant: guestP1.variant,
-	guestAdd,
+	// The ticks granted and the members they give, in a stable order.
+	ownerGranted: [...ownerP1.granted].sort(),
+	guestGranted: [...guestP1.granted].sort(),
+	// A member no granted tick gives is absent from the reference: there is nothing to call.
+	guestHasAdd: guestP1.add !== undefined,
 	sameWorker: ownerP1.worker.value.pid === guestP1.worker.value.pid,
 	// Calls never overlap; commits made meanwhile arrive folded, so only the newest value is stable.
 	guestWatchLatest: guestSeen.at(-1) ?? null,
@@ -115,7 +109,9 @@ result["1. owner and guest hold Notes { p1 }"] = {
 
 // 2. One process per project: p2 starts a second worker with its own store.
 const ownerP2 = await owner.get(Notes, { project: "p2" }, context);
-await (ownerP2 as Editor).add({ text: "p2 only" }, context);
+const addP2 = ownerP2.add;
+if (addP2 === undefined) throw new Error("the owner should be granted add on p2");
+await addP2({ text: "p2 only" }, context);
 await until(() => ownerP2.list.value.items.length, (n) => n === 1, "p2's note");
 result["2. owner holds Notes { p2 }"] = {
 	p2Items: ownerP2.list.value.items,
@@ -144,7 +140,10 @@ const pidBefore = ownerP1.worker.value.pid;
 children.get("p1")?.kill("SIGKILL");
 await until(() => ownerP1.worker.value.pid, (pid) => pid !== pidBefore, "a new worker p1", 30_000);
 await until(() => ownerP1.state.value.kind, (kind) => kind === "live", "the owner's reference to be live again");
-await ownerP1.add({ text: "after the crash" }, context);
+// Read the member again: the reference rebound to the new process's object.
+const addAfter = ownerP1.add;
+if (addAfter === undefined) throw new Error("the owner should still be granted add");
+await addAfter({ text: "after the crash" }, context);
 await until(() => guestP1.list.value.items.length, (n) => n === 3, "the guest to see the third note");
 result["4. worker p1 killed"] = {
 	ownerReferenceStates: states,
