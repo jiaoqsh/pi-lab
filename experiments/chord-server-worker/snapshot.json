@@ -1,11 +1,11 @@
 {
   "1. owner and guest hold Notes { p1 }": {
-    "ownerVariant": "editor",
-    "guestVariant": "reader",
-    "guestAdd": {
-      "code": "invalid",
-      "reason": "member"
-    },
+    "ownerGranted": [
+      "add",
+      "write"
+    ],
+    "guestGranted": [],
+    "guestHasAdd": false,
     "sameWorker": true,
     "guestWatchLatest": [
       "buy milk",

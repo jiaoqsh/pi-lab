@@ -1,11 +1,11 @@
 {
   "1. owner and viewer hold Chat { s1 }": {
-    "ownerVariant": "owner",
-    "viewerVariant": "viewer",
-    "viewerSend": {
-      "code": "invalid",
-      "reason": "member"
-    },
+    "ownerGranted": [
+      "send",
+      "speak"
+    ],
+    "viewerGranted": [],
+    "viewerHasSend": false,
     "sameWorker": true
   },
   "2. worker killed between steps 2 and 3": {

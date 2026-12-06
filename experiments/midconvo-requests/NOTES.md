@@ -26,8 +26,8 @@ The first system message is the system prompt. Later ones are deltas. Replaying 
 | Anthropic, collapsed | `read`, `deploy` | folded into the top-level system | broken |
 | OpenAI Responses (`additional_tools`), gpt-5.6-sol | none (since 1.4.0) | `additional_tools` item + `developer` message | kept |
 | OpenAI Responses (tool_search only), gpt-5.6-sol | `read` | a synthesized, completed `tool_search_call` / `tool_search_output` pair carrying `deploy`, + `developer` message | kept |
-| Kimi, DeepSeek v4-pro (Chat Completions) | `read`, `deploy` | `system` message in place | text kept, tool list breaks it |
-| DeepSeek flash (catalog default) | `read`, `deploy` | collapsed | broken |
+| Kimi, DeepSeek flash since 1.8.0 (Chat Completions) | `read`, `deploy` | `system` message in place | text kept, tool list breaks it |
+| DeepSeek v4-pro since 1.8.0 (flash until 1.7.0) | `read`, `deploy` | collapsed | broken |
 | Gemini | `read`, `deploy` | collapsed into `systemInstruction` | broken |
 
 Details worth knowing:
@@ -50,6 +50,8 @@ Measured cache effect: [cache-deepseek](../cache-deepseek/NOTES.md).
 - **1.4.0** (`caa6967b6`, `530015d93`, [#10940](https://github.com/earendil-works/pi/issues/10940)): on Responses models with both mid-conversation system messages and `additional_tools`, every tool is declared in `additional_tools` items, starting with one at the head of the input; the top-level `tools` list is empty. Problem: `additional_tools` can add or redefine tools from earlier items, but cannot replace a top-level tool or remove any. So in 1.3.0 a removal rewrote the top-level list and lost the prompt cache on every later load. Now a removal is a text notice (`The following tools are no longer available. Do not call them:`), and every later `additional_tools` item follows a `developer` notice (`This is an incremental tools update. ...`), so the model does not read the latest item as the complete tool set. That notice is the new line in this row. Breaking for callers of `resolveTranscriptTools()`, which now takes `"none"`, `"additions"`, or `"changes"`; pi-lab does not call it. Other rows are unchanged.
 
 - **1.5.0**: GPT-5.4 and GPT-5.5 on the OpenAI and OpenCode providers declare every tool in the top-level list and use neither `additional_tools` nor tool search, which fixes `Missing namespace for function_call` after switching from another model that called tools ([#11415](https://github.com/earendil-works/pi/issues/11415)). The two Responses rows therefore moved from gpt-5.5 to gpt-5.6-sol, which still has both; their request bodies are identical to gpt-5.5's on 1.4.0. A new `gpt-5.5 (responses): top-level tools` row records the new gpt-5.5 behavior: `read` and `deploy` in the top-level list, the system change as a `developer` message in place. The tool schemas are now plain JSON Schema objects, since pi-ai no longer exports TypeBox's `Type`, written as TypeBox emitted them, so the bodies did not change.
+
+- **1.8.0** (`f9570df6c`, [#12658](https://github.com/earendil-works/pi/issues/12658)): the DeepSeek catalog flags swapped. `deepseek-flash` now sends a mid-conversation system message in place; `deepseek-v4-pro` gets one collapsed leading prompt. The commit cites DeepSeek's `/models`, which reports `system_prompt_update` `in-history` for flash and `leading-only` for v4-pro, and live probes: "V4 Pro moves it into the leading prompt, so the flag gave Pro no cache benefit and repeated every past section version." For flash this is what [cache-deepseek](../cache-deepseek/NOTES.md#a-catalog-detail) measured in October: in place kept 96% of the prompt cached, collapsing 42%.
 
 ## Watch on upgrades
 

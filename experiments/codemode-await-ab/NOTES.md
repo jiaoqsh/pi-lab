@@ -64,6 +64,8 @@ Caveat: the relay serves its own default instructions when a request has none. W
 
 `const tools = …` fails with `SyntaxError: invalid redefinition of parameter name` because scripts run as the body of `async (tools, console) => {…}`. It happens in about half of the runs with either description: `tools` is the obvious name for a list of search results. The `await` sentence does not affect it. Several such scripts also lacked `await`; the syntax error hides that, so the promise rate in the 1.0.0 rows is a lower bound.
 
+Fixed in pi 1.8.0: a local `const tools` now shadows the global instead of failing ([codemode-sandbox](../codemode-sandbox/NOTES.md#changed-in-180)).
+
 ## Limits
 
 DeepSeek (flash, v4-pro) through DeepSeek's API and GPT-5.6-sol through a relay; Claude was not tested. The task is small and discovery-heavy, which is where these helpers are used.

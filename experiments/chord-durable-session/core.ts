@@ -15,15 +15,17 @@ export const SessionHost = hostKind("session", { id: str() });
 export const Transcript = obj({ entries: arr(obj({ kind: str(), text: str() })) });
 const WorkerInfo = obj({ pid: int() });
 
-/** The public contract: one Chat object per session, served by that session's worker. */
+/**
+ * The public contract: one Chat object per session, served by that session's worker. One shape for every caller;
+ * `send` exists for a caller only if its admission granted the `speak` tick.
+ */
 export const Chat = remote("chat", {
 	version: 1,
 	params: { session: str() },
 	hostAddress: ({ session }) => SessionHost({ id: session }),
-	variants: {
-		owner: { state: { transcript: Transcript, worker: WorkerInfo }, methods: { send: method(obj({ text: str() })) } },
-		viewer: { state: { transcript: Transcript, worker: WorkerInfo } },
-	},
+	state: { transcript: Transcript, worker: WorkerInfo },
+	methods: { send: method(obj({ text: str() })) },
+	ticks: { speak: { gives: ["send"] } },
 });
 
 /**

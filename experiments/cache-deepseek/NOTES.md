@@ -22,4 +22,6 @@
 
 `deepseek-flash` does not set `supportsMidConvoSystemMessages` in pi-ai's catalog (only `deepseek-v4-pro` does), so by default pi collapses for flash, the 42% row. The API accepted in-place system messages for flash in this test, and [midconvo-adherence](../midconvo-adherence/NOTES.md) shows flash follows them. The flag's comment says the catalog enables it "for verified models".
 
+pi 1.8.0 enabled it for flash and disabled it for v4-pro, citing DeepSeek's `/models` (`in-history` for flash, `leading-only` for v4-pro): see [midconvo-requests](../midconvo-requests/NOTES.md#history). By default pi now sends flash the in-place form, the 96% row. This run (on 1.0.4) forced the strategies through compat flags, so its numbers do not depend on the catalog; v4-pro was not measured here.
+
 Rerun: `npm run exp -- cache-deepseek`; results land in `last-run.json`.

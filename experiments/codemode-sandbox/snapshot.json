@@ -155,11 +155,11 @@
       ]
     },
     "declare-tools-variable": {
-      "ok": false,
-      "error": {
-        "kind": "script",
-        "name": "SyntaxError",
-        "message": "invalid redefinition of parameter name"
+      "ok": true,
+      "value": 1,
+      "storeWrites": {
+        "set": {},
+        "delete": []
       },
       "output": [],
       "calls": []
