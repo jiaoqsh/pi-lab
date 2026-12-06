@@ -40,7 +40,7 @@ Details worth knowing:
 
 Source (v1.0.0): [`ai/src/types.ts`](https://github.com/earendil-works/pi/blob/v1.0.0/packages/ai/src/types.ts) (`SystemMessage`), [`ai/src/utils/transcript.ts`](https://github.com/earendil-works/pi/blob/v1.0.0/packages/ai/src/utils/transcript.ts), [`api/anthropic-messages.ts`](https://github.com/earendil-works/pi/blob/v1.0.0/packages/ai/src/api/anthropic-messages.ts) (`DEFERRED_TOOL_PLACEHOLDER`, `nativeToolChanges`, `pendingSystemMessages`), [`api/openai-responses-shared.ts`](https://github.com/earendil-works/pi/blob/v1.0.0/packages/ai/src/api/openai-responses-shared.ts) (`appendSystemToolAdditions`).
 
-Measured cache effect: [cache-deepseek](../cache-deepseek/NOTES.md).
+Measured cache effect and adherence: [midconvo-deepseek](../midconvo-deepseek/NOTES.md).
 
 ## History
 
@@ -51,7 +51,7 @@ Measured cache effect: [cache-deepseek](../cache-deepseek/NOTES.md).
 
 - **1.5.0**: GPT-5.4 and GPT-5.5 on the OpenAI and OpenCode providers declare every tool in the top-level list and use neither `additional_tools` nor tool search, which fixes `Missing namespace for function_call` after switching from another model that called tools ([#11415](https://github.com/earendil-works/pi/issues/11415)). The two Responses rows therefore moved from gpt-5.5 to gpt-5.6-sol, which still has both; their request bodies are identical to gpt-5.5's on 1.4.0. A new `gpt-5.5 (responses): top-level tools` row records the new gpt-5.5 behavior: `read` and `deploy` in the top-level list, the system change as a `developer` message in place. The tool schemas are now plain JSON Schema objects, since pi-ai no longer exports TypeBox's `Type`, written as TypeBox emitted them, so the bodies did not change.
 
-- **1.8.0** (`f9570df6c`, [#12658](https://github.com/earendil-works/pi/issues/12658)): the DeepSeek catalog flags swapped. `deepseek-flash` now sends a mid-conversation system message in place; `deepseek-v4-pro` gets one collapsed leading prompt. The commit cites DeepSeek's `/models`, which reports `system_prompt_update` `in-history` for flash and `leading-only` for v4-pro, and live probes: "V4 Pro moves it into the leading prompt, so the flag gave Pro no cache benefit and repeated every past section version." For flash this is what [cache-deepseek](../cache-deepseek/NOTES.md#a-catalog-detail) measured in October: in place kept 96% of the prompt cached, collapsing 42%.
+- **1.8.0** (`f9570df6c`, [#12658](https://github.com/earendil-works/pi/issues/12658)): the DeepSeek catalog flags swapped. `deepseek-flash` now sends a mid-conversation system message in place; `deepseek-v4-pro` gets one collapsed leading prompt. The commit cites DeepSeek's `/models`, which reports `system_prompt_update` `in-history` for flash and `leading-only` for v4-pro, and live probes: "V4 Pro moves it into the leading prompt, so the flag gave Pro no cache benefit and repeated every past section version." For flash this is what [midconvo-deepseek](../midconvo-deepseek/NOTES.md#history) measured in October: in place kept 96% of the prompt cached, collapsing 42%.
 
 ## Watch on upgrades
 

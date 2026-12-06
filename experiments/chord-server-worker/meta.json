@@ -1,5 +1,5 @@
 {
-	"title": "Smallest Chord v2 app: a server routes each project to its own worker process; principals, variants, a crash",
+	"title": "Smallest Chord v2 app: a server routes each project to its own worker process; principals, granted ticks, a crash",
 	"feature": "chord v2",
 	"keys": [],
 	"timeoutMs": 90000

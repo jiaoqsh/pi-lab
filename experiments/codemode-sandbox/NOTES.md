@@ -4,7 +4,7 @@
 
 **What the experiment does.** It drives `CodemodeSandbox` from `@earendil-works/pi-codemode` directly with fake tools (one returns 5000 issues after 1 s) and records how each scenario ends. No model is involved.
 
-## Findings (pi 1.0.0 to 1.0.4)
+## Findings (pi 1.0.0 to 1.8.0)
 
 | Scenario | Result | Why |
 |---|---|---|
@@ -19,6 +19,8 @@
 | `JSON.stringify(tools.x())` without `await` | **`"{}"`, no error** | A promise serializes to `{}` |
 | `const tools = 1` | until 1.7.0: `SyntaxError: invalid redefinition of parameter name`. 1.8.0: returns `1` | The script was the body of `async (tools, console) => {…}`; 1.8.0 lets a local declaration shadow the global (below) |
 | `Array.prototype.toJSON = …` | 1.0.4: ignored, `JSON.stringify([1, 2])` is `"[1,2]"`. 1.0.2: the patch took effect (`"patched"`) | 1.0.4 freezes built-ins before the script runs; per pi's changelog such patches could crash the host and leave `execute()` unsettled ([#10444](https://github.com/earendil-works/pi/issues/10444)). The crash itself was not reproduced here |
+| A tool whose schema has `$ref: "#/$defs/%E0"` | declared as `item?: unknown` | 1.5.1 renders a malformed reference as `unknown`; before, rendering threw `URIError` and failed every script once such a tool was callable ([#11803](https://github.com/earendil-works/pi/issues/11803)) |
+| `console.log(NaN, Infinity, -Infinity); throw NaN` | output `NaN Infinity -Infinity`, error `NaN` | 1.5.1 prints them as `text()` does; before, they printed as `null` ([#11901](https://github.com/earendil-works/pi/issues/11901)) |
 
 ## How it works
 
@@ -38,7 +40,7 @@ Source (v1.0.0): [`runtime/worker.ts`](https://github.com/earendil-works/pi/blob
 
 The `missing-await-stringify` and `declare-tools-variable` rows matter in practice: in [e2e-mcp-discovery](../e2e-mcp-discovery/NOTES.md) DeepSeek runs that used codemode wrote `searchTools(...)` without `await` and got `{}`, or named a variable `tools` and got a SyntaxError.
 
-- **The description.** pi 1.0's prompt shrink (commit `6f1072cc0`) removed "resolves to" and `await searchTools(query)` from the codemode tool description. pi 1.1.0 put the `await`s back ([codemode-await-ab](../codemode-await-ab/NOTES.md): 13/20 runs serialized a promise before, 0/20 after).
+- **The description.** pi 1.0's prompt shrink (commit `6f1072cc0`) removed "resolves to" and `await searchTools(query)` from the codemode tool description. pi 1.1.0 put the `await`s back ([e2e-mcp-discovery](../e2e-mcp-discovery/NOTES.md#history-the-missing-await-ab-test): 13/20 runs serialized a promise before, 0/20 after).
 - **The sandbox.** A promise still serializes to `"{}"` with no error (this scenario, unchanged through 1.8.0). A local patch that makes `Promise.prototype.toJSON` throw an "add await" hint fixed recovery in one turn; it was not upstreamed (low impact).
 - **`const tools`.** Fixed in 1.8.0 (commit `771a327f9`, [#11878](https://github.com/earendil-works/pi/pull/11878)): "a local declaration now shadows the global like any other name". It had cost about half of the DeepSeek runs a turn with either description.
 
@@ -50,7 +52,7 @@ The `missing-await-stringify` and `declare-tools-variable` rows matter in practi
 
 ## Watch on upgrades
 
-Added in pi 1.0.4: the `patch-builtin` scenario, after pi froze built-ins.
+Added in pi 1.0.4: the `patch-builtin` scenario, after pi froze built-ins. Added on 1.8.0: `badRef` in the declarations and the `non-finite-output` scenario, for two 1.5.1 fixes.
 
 
 The `missing-await-stringify` and `declare-tools-variable` scenarios change if pi improves these errors. Any change to the error texts, the timeout mechanism, or the declaration rendering shows up in `snapshot.json`.

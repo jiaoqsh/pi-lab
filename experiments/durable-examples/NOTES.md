@@ -2,7 +2,7 @@
 
 **Question.** Do the behaviors the pi-durable README promises (busy inboxes, subagents that outlive their call, compaction) keep working across releases?
 
-**What the experiment does.** It runs three examples copied from pi v1.0.0 (`examples/`, MIT, imports changed to the published packages) with the faux provider and records their printed output.
+**What the experiment does.** It runs three examples copied from pi v1.0.0 (`examples/`, MIT, imports changed to the published packages) with the faux provider and records their printed output. It also records the usage the faux provider reports (`faux-usage`), which decides when 25-compaction compacts; see [the faux usage probe](#faux-usage-probe).
 
 ## 20-inbox: submissions while a conversation is busy
 
@@ -85,7 +85,7 @@ Still the case in 1.1.0 through 1.4.0: the run still ends in `model_error`. Fixe
 
 ### Fixed in 1.5.0: the overflow retry is back
 
-With the faux fix ([faux-usage](../faux-usage/NOTES.md#fixed-in-150)), the first threshold compaction comes after the 4th question again, and "Summarize the plan for my partner" is `answered` after an **overflow** compaction and one retry, as on 1.0.0.
+With the faux fix ([the faux usage probe](#faux-usage-probe)), the first threshold compaction comes after the 4th question again, and "Summarize the plan for my partner" is `answered` after an **overflow** compaction and one retry, as on 1.0.0.
 
 This also confirms why the retry was skipped from 1.0.2 to 1.4.0. A generation compacts and retries on an overflow only if it has not compacted yet (`compacted` absent, spec section 8.3). The inflated usage made that last question cross the blocking threshold first, so its generation had already compacted (the old output shows a `threshold` summary first) and the overflow failed it with `model_error`.
 
@@ -107,6 +107,19 @@ if (index <= 0 || messages[index]!.role !== "system") return messages;
 ```
 
 1.3.0 identifies the baseline (the first `pi.system` entry after the head marker) and always moves it to the front; other system messages after an assistant message stay in place ([#10904](https://github.com/earendil-works/pi/issues/10904), commit `5713c9507`). Intended fix. The faux provider sends no real request, so this example only shows the order; [midconvo-requests](../midconvo-requests/NOTES.md) shows how a provider serializes a leading versus a mid-conversation system message.
+
+## Faux usage probe
+
+Two requests to the faux provider, the second extending the first, once without and once with a `sessionId`. With a `sessionId` the faux provider simulates prompt caching. `promptCounted` is `input + cacheRead + cacheWrite`, the prompt size Durable derives from usage to decide when to compact. It was a separate experiment (`faux-usage`) until it was folded in here.
+
+| Request (with `sessionId`) | 1.0.2 to 1.4.0 | 1.5.0 and later |
+|---|---|---|
+| first (1002-token prompt) | input 1002, cacheWrite 1002, prompt counted **2004** | input 0, cacheWrite 1002, prompt counted **1002** |
+| second (1107-token prompt) | input 105, cacheRead 1002, cacheWrite 106, prompt counted **1213** | input 0, cacheRead 1002, cacheWrite 105, prompt counted **1107** |
+
+Without a `sessionId`, `input` is the whole prompt (1002, then 1107) in every release. Before 1.5.0, tokens written to the simulated cache were counted in both `input` and `cacheWrite`; providers such as Anthropic report them in one field only. It surfaced in 1.0.2, when Durable started passing a stable `sessionId` (`70eceaade`); the faux code is older. Reported upstream as [#11301](https://github.com/earendil-works/pi/issues/11301), fixed in 1.5.0 (`f3fa8bd92`, "do not count faux cache writes as input tokens"): while caching is simulated, every prompt token is a cache read or a cache write, and `input` is 0.
+
+If 25-compaction changes, check this probe first: a change here moves every threshold compaction.
 
 ## Not included
 

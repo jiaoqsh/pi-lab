@@ -5,6 +5,8 @@
     "  mcp__linear__list_issues(args: { team: string; }): Promise<Array<{ id?: string; priority?: number; title?: string; }>>;",
     "  /** Send a notification */",
     "  notify(args: { text: string; }): Promise<unknown>;",
+    "  /** A tool whose schema has a malformed $ref */",
+    "  badRef(args: { item?: unknown; }): Promise<unknown>;",
     "  /** Stands in for host functions such as searchTools() that resolve to a value */",
     "  searchLike(args: unknown): Promise<unknown>;",
     "};"
@@ -175,6 +177,17 @@
         "delete": []
       },
       "output": [],
+      "calls": []
+    },
+    "non-finite-output": {
+      "ok": false,
+      "error": {
+        "kind": "script",
+        "message": "NaN"
+      },
+      "output": [
+        "NaN Infinity -Infinity"
+      ],
       "calls": []
     }
   }

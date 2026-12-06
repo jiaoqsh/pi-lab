@@ -12,6 +12,8 @@
 | Redesign session storage with copy-on-write forks | complex | 0.98 | 245 ms |
 | What does `--print` do? | standard | 0.02 | 245 ms |
 
+Rerun on pi 1.8.0 (2026-12-06): the same answers (`complexity` with probabilities 1 and 0; P(edits code) 0.98, 0.98, 0.02); latency 884 ms (first call), 615 ms, 266 ms.
+
 - Answers are typed: a `choice` returns `choice`, `probabilities`, and `confidence`; a `bool` returns `probability`; a `score` returns the expected level index.
 - Reported cost was `0`.
 - Calls never throw on provider errors: check `stopReason` and `errorMessage`.
