@@ -1,0 +1,139 @@
+{
+  "1. parked across a process exit, webhook delivered later": {
+    "processes": [
+      {
+        "phase": "park",
+        "exitCode": 1,
+        "result": {
+          "slot": "sleeping",
+          "wake": {
+            "active": false,
+            "deadlineInHours": 2
+          }
+        }
+      },
+      {
+        "phase": "reopen",
+        "exitCode": 0,
+        "result": {
+          "slot": "sleeping",
+          "wake": {
+            "active": false,
+            "deadlineInHours": 2
+          }
+        }
+      },
+      {
+        "phase": "deliver",
+        "exitCode": 0,
+        "result": {
+          "signals": {
+            "bad payload": "invalid",
+            "webhook": "delivered",
+            "webhook retried": "duplicate",
+            "after the call ended": "closed",
+            "to an unknown task": "not_found"
+          },
+          "submission": "done",
+          "toolResult": {
+            "isError": false,
+            "text": "CI passed: https://ci/1"
+          },
+          "wake": {
+            "active": false,
+            "deadlineInHours": null
+          }
+        }
+      }
+    ],
+    "events": [
+      "park: execute (wake: none)",
+      "park: trigger build-main",
+      "deliver: execute (wake: signal)"
+    ]
+  },
+  "2. the deadline passes while no process runs": {
+    "processes": [
+      {
+        "phase": "park",
+        "exitCode": 1,
+        "result": {
+          "slot": "sleeping",
+          "wake": {
+            "active": false,
+            "deadlineInHours": 2
+          }
+        }
+      },
+      {
+        "phase": "expire",
+        "exitCode": 0,
+        "result": {
+          "submission": "done",
+          "toolResult": {
+            "isError": true,
+            "text": "CI build-main never reported"
+          },
+          "lateWebhook": "closed"
+        }
+      }
+    ],
+    "events": [
+      "park: execute (wake: none)",
+      "park: trigger build-main",
+      "expire: execute (wake: expired)"
+    ]
+  },
+  "3. the webhook arrives before the call parks": {
+    "processes": [
+      {
+        "phase": "early",
+        "exitCode": 0,
+        "result": {
+          "submission": "done",
+          "toolResult": {
+            "isError": false,
+            "text": "CI passed: https://ci/early"
+          }
+        }
+      }
+    ],
+    "events": [
+      "early: execute (wake: none)",
+      "early: trigger build-main",
+      "early: early webhook: delivered",
+      "early: execute (wake: signal)"
+    ]
+  },
+  "4. stopped while parked": {
+    "processes": [
+      {
+        "phase": "park",
+        "exitCode": 1,
+        "result": {
+          "slot": "sleeping",
+          "wake": {
+            "active": false,
+            "deadlineInHours": 2
+          }
+        }
+      },
+      {
+        "phase": "stop",
+        "exitCode": 0,
+        "result": {
+          "submission": "unanswered",
+          "toolResult": {
+            "isError": true,
+            "text": "<harness>\n[error] Tool run_ci was aborted\n</harness>"
+          }
+        }
+      }
+    ],
+    "events": [
+      "park: execute (wake: none)",
+      "park: trigger build-main",
+      "stop: cancel build-main"
+    ]
+  }
+}
