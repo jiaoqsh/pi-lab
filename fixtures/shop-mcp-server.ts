@@ -51,6 +51,10 @@ function call(name: string | undefined, args: { id?: string } | undefined) {
 
 const send = (message: unknown) => process.stdout.write(`${JSON.stringify(message)}\n`);
 
+// A server that keeps running after its stdin closes, as one with other work in flight would. Only the process that
+// started it (or its process group) can stop it then.
+if (process.env.SHOP_MCP_IGNORE_EOF) setInterval(() => {}, 60_000);
+
 createInterface({ input: process.stdin }).on("line", (line) => {
 	if (!line.trim()) return;
 	const message = JSON.parse(line) as JsonRpcRequest;

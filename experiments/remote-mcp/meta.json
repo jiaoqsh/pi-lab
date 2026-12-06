@@ -1,0 +1,7 @@
+{
+	"title": "An MCP server on another machine: pi-mcp's PipeTransport over pi-env's process operation; close, daemon killed, transport cut, a wrapper that exits",
+	"feature": "mcp, pi-env",
+	"keys": [],
+	"timeoutMs": 120000,
+	"related": ["fixtures/shop-mcp-server.ts", "fixtures/pipe-proxy.ts", "lib/pi-env.ts"]
+}
