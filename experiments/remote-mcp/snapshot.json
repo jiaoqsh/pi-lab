@@ -1,0 +1,65 @@
+{
+  "1. a session over pi-env": {
+    "daemonHasProcessOperation": true,
+    "server": {
+      "name": "shop",
+      "version": "0.1.0"
+    },
+    "instructions": "Shop backend: orders and customers.",
+    "tools": [
+      "list_orders",
+      "get_customer"
+    ],
+    "getCustomer": [
+      {
+        "type": "text",
+        "text": "{\"id\":\"C16\",\"name\":\"Customer 16\",\"tier\":\"basic\"}"
+      }
+    ],
+    "listOrders": {
+      "orders": 3000,
+      "bytes": 190752
+    },
+    "serverLog": [
+      "initialize",
+      "notifications/initialized",
+      "tools/list",
+      "tools/call get_customer",
+      "tools/call list_orders"
+    ]
+  },
+  "2. close, server exits on EOF": {
+    "exited": "resolved 0",
+    "serverEnded": true,
+    "closeTook": "under 1 s",
+    "closeEvents": 1
+  },
+  "3. close, server ignores EOF": {
+    "exited": "rejected RemoteError: aborted",
+    "serverEnded": true,
+    "closeTook": "1 to 3 s",
+    "closeEvents": 1
+  },
+  "4. daemon killed": {
+    "exited": "rejected RemoteError: pi-env connection lost",
+    "clientState": "closed",
+    "closeEvents": 1,
+    "nextCall": "rejected McpConnectionClosedError: MCP client is closed",
+    "serverSurvivedTheDaemon": true
+  },
+  "5. transport cut": {
+    "exited": "rejected RemoteError: pi-env connection lost",
+    "clientState": "closed",
+    "serverEnded": true,
+    "daemonEnded": true
+  },
+  "6. wrapper exits, its server keeps running": {
+    "withoutDaemon": {
+      "serverStillRunningAfter1s": true
+    },
+    "throughDaemon": {
+      "wrapperExited": "resolved 0",
+      "serverEnded": true
+    }
+  }
+}
