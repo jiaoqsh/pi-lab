@@ -34,6 +34,18 @@ const tools: CodemodeTool[] = [
 		},
 	},
 	{
+		// A local $ref with a malformed percent escape, as some MCP schemas have. Before 1.5.1 rendering the declarations
+		// threw URIError, which failed every script once such a tool was callable.
+		name: "badRef",
+		description: "A tool whose schema has a malformed $ref",
+		inputSchema: {
+			type: "object",
+			properties: { item: { $ref: "#/$defs/%E0" } },
+			$defs: { Item: { type: "string" } },
+		},
+		execute: () => "ok",
+	},
+	{
 		name: "searchLike",
 		description: "Stands in for host functions such as searchTools() that resolve to a value",
 		execute: () => [{ name: "notify" }],
@@ -114,6 +126,9 @@ await scenario(
 	`Array.prototype.toJSON = () => "patched";
 	return { stringified: JSON.stringify([1, 2]), patched: Object.isFrozen(Array.prototype) ? "frozen" : "writable" };`,
 );
+
+// Non-finite numbers in output: printed as `null` before 1.5.1, like JSON.stringify does.
+await scenario("non-finite-output", `console.log(NaN, Infinity, -Infinity); throw NaN;`);
 
 await sandbox.close();
 await emit({

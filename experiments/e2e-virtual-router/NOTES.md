@@ -19,6 +19,19 @@ dispatched deepseek/deepseek-flash  thinking=low  tools=[]       cacheRead=16768
 
 The tests it wrote pass. The simple question was rated `complex: 0` and stayed on flash for its single request.
 
+Rerun on pi 1.8.0 (2026-12-06), same behavior with fewer requests:
+
+```
+router state {"phase":"planning","model":"deepseek-v4-pro","complex":0.81}
+dispatched deepseek/deepseek-v4-pro thinking=high tools=[bash]        input=1922 cacheRead=0
+dispatched deepseek/deepseek-v4-pro thinking=high tools=[write,write] input=136  cacheRead=15488
+router state {"phase":"implementation","model":"deepseek-flash","complex":0.81}
+dispatched deepseek/deepseek-flash  thinking=low  tools=[bash]        input=4146 cacheRead=640
+dispatched deepseek/deepseek-flash  thinking=low  tools=[]            input=250  cacheRead=4608
+```
+
+The tests pass; the simple question was again rated `complex: 0` and answered on flash in one request. The switch still costs one miss, now about 4k tokens instead of 14k.
+
 - **Selection and dispatch are stored separately.** `model_change` records `router/auto`; each assistant message records the physical model that answered. Providers only ever see physical models, so resuming or replaying across models works like a manual model switch.
 - **Router state is a session entry.** `pi.virtual-model-state` follows the session tree (forks, `/tree`) and survives compaction.
 - **One cache miss per switch.** The first flash request re-sends about 14k tokens uncached; the next ones hit again. The official example accepts exactly one miss per session for this reason. Returning `request.previous` for `continuation` requests keeps the cache.

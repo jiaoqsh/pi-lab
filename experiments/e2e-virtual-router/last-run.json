@@ -1,19 +1,16 @@
 {
-  "ranAt": "2026-10-07T08:01:29.393Z",
-  "versions": "pi-ai@1.0.4, pi-durable@1.0.4, pi-codemode@1.0.4, pi-coding-agent@1.0.4, pi-env@1.0.4",
+  "ranAt": "2026-12-06T07:33:39.819Z",
+  "versions": "pi-ai@1.8.0, pi-durable@1.8.0, pi-codemode@1.8.0, pi-coding-agent@1.8.0, pi-env@1.8.0",
   "result": {
     "complexTask": {
       "timeline": [
         "selected router/auto",
-        "router state {\"phase\":\"planning\",\"model\":\"deepseek-v4-pro\",\"complex\":0.93}",
-        "dispatched deepseek/deepseek-v4-pro thinking=high tools=[bash] input=1800 cacheRead=0",
-        "dispatched deepseek/deepseek-v4-pro thinking=high tools=[write] input=116 cacheRead=11648",
-        "router state {\"phase\":\"implementation\",\"model\":\"deepseek-flash\",\"complex\":0.93}",
-        "dispatched deepseek/deepseek-flash thinking=low tools=[write] input=12516 cacheRead=512",
-        "dispatched deepseek/deepseek-flash thinking=low tools=[bash] input=254 cacheRead=15232",
-        "dispatched deepseek/deepseek-flash thinking=low tools=[edit] input=2294 cacheRead=15488",
-        "dispatched deepseek/deepseek-flash thinking=low tools=[bash] input=160 cacheRead=17920",
-        "dispatched deepseek/deepseek-flash thinking=low tools=[] input=375 cacheRead=18048"
+        "router state {\"phase\":\"planning\",\"model\":\"deepseek-v4-pro\",\"complex\":0.81}",
+        "dispatched deepseek/deepseek-v4-pro thinking=high tools=[bash] input=1922 cacheRead=0",
+        "dispatched deepseek/deepseek-v4-pro thinking=high tools=[write,write] input=136 cacheRead=15488",
+        "router state {\"phase\":\"implementation\",\"model\":\"deepseek-flash\",\"complex\":0.81}",
+        "dispatched deepseek/deepseek-flash thinking=low tools=[bash] input=4146 cacheRead=640",
+        "dispatched deepseek/deepseek-flash thinking=low tools=[] input=250 cacheRead=4608"
       ],
       "filesWritten": [
         "lru.js",
@@ -25,9 +22,9 @@
       "timeline": [
         "selected router/auto",
         "router state {\"phase\":\"planning\",\"model\":\"deepseek-flash\",\"complex\":0}",
-        "dispatched deepseek/deepseek-flash thinking=low tools=[] input=1165 cacheRead=512"
+        "dispatched deepseek/deepseek-flash thinking=low tools=[] input=1800 cacheRead=0"
       ],
-      "answer": "`node --test` runs Node.js's built-in test runner, which automatically discovers and executes test files matching patterns like `*.test.js`, `test.js`, or files under a `test/` directory. It reports pass/fail results in TAP or spec format and exits with a non-zero code if any tests fail."
+      "answer": "`node --test` runs Node.js's built-in test runner, discovering and executing test files (e.g. `*.test.js`, files under `test/`) using the `node:test` API and `node:assert`. It reports pass/fail results with TAP/spec-style output and a non-zero exit code on failure, without needing external framework"
     }
   }
 }

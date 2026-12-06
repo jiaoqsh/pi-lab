@@ -12,17 +12,14 @@ Started with pi 1.0 (October 2026): codemode and MCP, deferred tool loading, mid
 | [midconvo-requests](experiments/midconvo-requests/NOTES.md) | system messages | – | One mid-conversation prompt/tool change as Anthropic, OpenAI, Kimi, DeepSeek, and Gemini request bodies |
 | [durable-crash](experiments/durable-crash/NOTES.md) | pi-durable | – | Kill the process mid tool call: `replay: "safe"` vs default, memos, when partial output survives |
 | [durable-codemode-replay](experiments/durable-codemode-replay/NOTES.md) | pi-durable codemode | – | Kill the process inside a script's tool call: the script replays from its journal with the same clock and randomness, finished calls are not repeated, the interrupted call follows its own replay policy |
-| [durable-examples](experiments/durable-examples/NOTES.md) | pi-durable | – | Official examples as a baseline: busy inbox (steer/follow-up), background subagents on SQLite, compaction |
-| [faux-usage](experiments/faux-usage/NOTES.md) | pi-ai faux provider | – | With a `sessionId`, the faux provider counted cache-written prompt tokens twice (1.0.2 to 1.4.0, fixed in 1.5.0 after [#11301](https://github.com/earendil-works/pi/issues/11301)); why pi-durable's compaction example changed |
+| [durable-examples](experiments/durable-examples/NOTES.md) | pi-durable | – | Official examples as a baseline: busy inbox (steer/follow-up), background subagents on SQLite, compaction; the faux provider usage that drives compaction (double-counted from 1.0.2 to 1.4.0, [#11301](https://github.com/earendil-works/pi/issues/11301)) |
 | [durable-conformance](experiments/durable-conformance/NOTES.md) | pi-durable, pi-env | – | pi-durable's own conformance suites on the local and remote (pi-env daemon) environments and on the memory, JSONL, and SQLite storages |
 | [durable-remote-crash](experiments/durable-remote-crash/NOTES.md) | pi-durable, pi-env | – | Tools on a pi-env daemon: the daemon, the transport, or the harness dies mid-command |
 | [chord-server-worker](experiments/chord-server-worker/NOTES.md) | chord v2 (experimental) | – | A server forks one worker per project on demand and relays to it; the owner is granted a tick that gives `add`, the guest is not; a killed worker is forked again and its notes come back from its store |
 | [chord-durable-session](experiments/chord-durable-session/NOTES.md) | chord v2 (experimental) + pi-durable | – | A Durable Harness inside a Chord worker, on the worker's store; a worker killed mid tool call is forked again, the tool resumes from its memos, and both clients' references follow |
-| [cache-deepseek](experiments/cache-deepseek/NOTES.md) | system messages | DeepSeek | Measured cache hits: in place 96%, collapsed 42%, tool list resent 48% |
-| [midconvo-adherence](experiments/midconvo-adherence/NOTES.md) | system messages | DeepSeek | Whether models obey an instruction that arrives mid-conversation |
+| [midconvo-deepseek](experiments/midconvo-deepseek/NOTES.md) | system messages | DeepSeek | Measured cache hits per strategy (flash in place 96%, collapsed 42%; v4-pro 0% after any change) and whether the models follow a mid-conversation instruction |
 | [jev-classify](experiments/jev-classify/NOTES.md) | non-LLM models | TypeSafe | Typed classifier answers with probabilities, about 250 ms per call |
 | [e2e-mcp-discovery](experiments/e2e-mcp-discovery/NOTES.md) | codemode, tool_search | DeepSeek | Real pi + a local MCP server: how models find hidden MCP tools, and what it costs |
-| [codemode-await-ab](experiments/codemode-await-ab/NOTES.md) | codemode | DeepSeek | A/B of one sentence: adding `await` to the codemode description cuts unawaited-promise runs to 0/20, from 13/20 and 16/20 (DeepSeek) and 6/20 (GPT-5.6-sol) |
 | [e2e-virtual-router](experiments/e2e-virtual-router/NOTES.md) | virtual models | DeepSeek, TypeSafe | A router that plans on v4-pro (picked by Jev) and implements on flash |
 
 ## Release analyst

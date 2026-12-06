@@ -116,5 +116,35 @@
     "  assistant A detailed answer to \"What should we pack?\": details details details d",
     "  user      Summarize the plan for my partner",
     "  assistant A detailed answer to \"Summarize the plan for my partner\": details deta"
-  ]
+  ],
+  "faux-usage": {
+    "without sessionId": {
+      "first": {
+        "input": 1002,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "promptCounted": 1002
+      },
+      "second": {
+        "input": 1107,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "promptCounted": 1107
+      }
+    },
+    "with sessionId": {
+      "first": {
+        "input": 0,
+        "cacheRead": 0,
+        "cacheWrite": 1002,
+        "promptCounted": 1002
+      },
+      "second": {
+        "input": 0,
+        "cacheRead": 1002,
+        "cacheWrite": 105,
+        "promptCounted": 1107
+      }
+    }
+  }
 }

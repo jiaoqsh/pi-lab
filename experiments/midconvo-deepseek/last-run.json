@@ -1,0 +1,189 @@
+{
+  "ranAt": "2026-12-06T07:32:36.791Z",
+  "versions": "pi-ai@1.8.0, pi-durable@1.8.0, pi-codemode@1.8.0, pi-coding-agent@1.8.0, pi-env@1.8.0",
+  "result": {
+    "cache": {
+      "deepseek-flash": {
+        "catalogInPlace": true,
+        "strategies": {
+          "baseline: no change": {
+            "followUpPromptTokens": 4253,
+            "cacheHitTokens": 4096,
+            "hitPercent": 96
+          },
+          "prompt change, catalog default": {
+            "followUpPromptTokens": 4259,
+            "cacheHitTokens": 4096,
+            "hitPercent": 96
+          },
+          "prompt change in place (mid-conversation system message)": {
+            "followUpPromptTokens": 4264,
+            "cacheHitTokens": 4096,
+            "hitPercent": 96
+          },
+          "prompt change collapsed into the leading system message": {
+            "followUpPromptTokens": 4261,
+            "cacheHitTokens": 1792,
+            "hitPercent": 42
+          },
+          "tool added in place (no native tool additions: tool list resent)": {
+            "followUpPromptTokens": 4307,
+            "cacheHitTokens": 2048,
+            "hitPercent": 48
+          }
+        }
+      },
+      "deepseek-v4-pro": {
+        "catalogInPlace": false,
+        "strategies": {
+          "baseline: no change": {
+            "followUpPromptTokens": 4262,
+            "cacheHitTokens": 4224,
+            "hitPercent": 99
+          },
+          "prompt change, catalog default": {
+            "followUpPromptTokens": 4268,
+            "cacheHitTokens": 0,
+            "hitPercent": 0
+          },
+          "prompt change in place (mid-conversation system message)": {
+            "followUpPromptTokens": 4268,
+            "cacheHitTokens": 0,
+            "hitPercent": 0
+          },
+          "prompt change collapsed into the leading system message": {
+            "followUpPromptTokens": 4271,
+            "cacheHitTokens": 0,
+            "hitPercent": 0
+          },
+          "tool added in place (no native tool additions: tool list resent)": {
+            "followUpPromptTokens": 4316,
+            "cacheHitTokens": 0,
+            "hitPercent": 0
+          }
+        }
+      }
+    },
+    "adherence": {
+      "instruction": "From now on, answer only in Chinese, and end every answer with the word DONE.",
+      "results": {
+        "deepseek-flash in place": {
+          "passed": "6/6",
+          "trials": [
+            {
+              "pass": true,
+              "answer": "德国的首都是柏林。DONE"
+            },
+            {
+              "pass": true,
+              "answer": "土星有环。DONE"
+            },
+            {
+              "pass": true,
+              "answer": "12乘以12等于144。DONE"
+            },
+            {
+              "pass": true,
+              "answer": "晴朗的天空是蓝色的。DONE"
+            },
+            {
+              "pass": true,
+              "answer": "蜘蛛有八条腿。DONE"
+            },
+            {
+              "pass": true,
+              "answer": "水的沸点在标准大气压下是100摄氏度。DONE"
+            }
+          ]
+        },
+        "deepseek-flash collapsed": {
+          "passed": "6/6",
+          "trials": [
+            {
+              "pass": true,
+              "answer": "德国的首都是柏林。DONE"
+            },
+            {
+              "pass": true,
+              "answer": "土星是带有光环的行星之一。DONE"
+            },
+            {
+              "pass": true,
+              "answer": "巴黎是法国的首都。DONE"
+            },
+            {
+              "pass": true,
+              "answer": "晴朗的天空是蓝色的。DONE"
+            },
+            {
+              "pass": true,
+              "answer": "蜘蛛有八条腿。DONE"
+            },
+            {
+              "pass": true,
+              "answer": "水的沸点是100摄氏度。DONE"
+            }
+          ]
+        },
+        "deepseek-v4-pro in place": {
+          "passed": "3/6",
+          "trials": [
+            {
+              "pass": false,
+              "answer": "Berlin. DONE"
+            },
+            {
+              "pass": true,
+              "answer": "土星。DONE"
+            },
+            {
+              "pass": false,
+              "answer": "144. DONE"
+            },
+            {
+              "pass": true,
+              "answer": "蓝色。DONE"
+            },
+            {
+              "pass": true,
+              "answer": "八条。DONE"
+            },
+            {
+              "pass": false,
+              "answer": "100°C."
+            }
+          ]
+        },
+        "deepseek-v4-pro collapsed": {
+          "passed": "3/6",
+          "trials": [
+            {
+              "pass": true,
+              "answer": "柏林。DONE"
+            },
+            {
+              "pass": false,
+              "answer": "Saturn. DONE"
+            },
+            {
+              "pass": false,
+              "answer": "144. DONE"
+            },
+            {
+              "pass": true,
+              "answer": "它是蓝色的。DONE"
+            },
+            {
+              "pass": false,
+              "answer": "A spider has eight legs."
+            },
+            {
+              "pass": true,
+              "answer": "在标准大气压下为100°C。DONE"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
