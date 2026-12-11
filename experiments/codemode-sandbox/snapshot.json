@@ -58,14 +58,16 @@
       "calls": []
     },
     "typo-in-tool-name": {
-      "ok": false,
-      "error": {
-        "kind": "script",
-        "name": "TypeError",
-        "message": "tools.Notify does not exist. Did you mean tools.notify? ALL_TOOLS lists every tool; searchTools(query) finds tools by topic. Check for a member with \"Notify\" in tools."
+      "ok": true,
+      "value": "sent",
+      "storeWrites": {
+        "set": {},
+        "delete": []
       },
       "output": [],
-      "calls": []
+      "calls": [
+        "notify:ok"
+      ]
     },
     "allSettled-partial-failure": {
       "ok": true,
