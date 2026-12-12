@@ -1,5 +1,5 @@
 // The shop MCP server's tools are not declared to the model: with `codemode` exposure (default) scripts find them
-// with searchTools()/ALL_TOOLS; with `deferred` exposure the model loads them with tool_search. Records how each run
+// with api() (since pi 1.9.0; before, searchTools()/ALL_TOOLS); with `deferred` exposure the model loads them with tool_search. Records how each run
 // got there and what it cost. Results vary between runs; they are recorded, not compared.
 import { emit, log, requireEnv, scratchDir, truncate } from "../../lib/experiment.ts";
 import { createAgentDir, messagesOf, type PiRun, runPi, textOf, usageOf } from "../../lib/pi-cli.ts";
@@ -47,6 +47,11 @@ function describe(testCase: Case, run: PiRun) {
 					.filter((block) => block.type === "toolCall")
 					.map((block) => (block.name === "codemode" ? `codemode: ${truncate(String(block.arguments?.code ?? ""), 120)}` : `${block.name}(${truncate(JSON.stringify(block.arguments), 80)})`)),
 	);
+	const scripts = assistants.flatMap((message) =>
+		typeof message.content === "string"
+			? []
+			: message.content.flatMap((block) => (block.type === "toolCall" && block.name === "codemode" ? [String(block.arguments?.code ?? "")] : [])),
+	);
 	const codemodeResults = results.filter((message) => message.toolName === "codemode").map(textOf);
 	const answer = assistants.length ? textOf(assistants.at(-1)!) : "";
 	return {
@@ -56,6 +61,12 @@ function describe(testCase: Case, run: PiRun) {
 		correct: testCase.correct(answer),
 		...usageOf(run),
 		steps,
+		// How many scripts used each way to find tools.
+		lookups: Object.fromEntries(
+			["api(", "searchTools(", "describeTool(", "describeNamespace(", "ALL_TOOLS"]
+				.map((helper) => [helper.replace("(", ""), scripts.filter((code) => code.includes(helper)).length] as const)
+				.filter(([, count]) => count > 0),
+		),
 		// Symptoms of the missing-await problem: pi 1.0 prints "{}" for a serialized promise.
 		emptyObjectResults: codemodeResults.filter((text) => /Output:\n\{\}\s*$/.test(text)).length,
 		parameterRedefinitionErrors: codemodeResults.filter((text) => text.includes("redefinition of parameter")).length,

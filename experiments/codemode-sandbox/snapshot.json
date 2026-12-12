@@ -57,12 +57,24 @@
       "output": [],
       "calls": []
     },
+    "tool-name-in-other-case": {
+      "ok": true,
+      "value": "sent",
+      "storeWrites": {
+        "set": {},
+        "delete": []
+      },
+      "output": [],
+      "calls": [
+        "notify:ok"
+      ]
+    },
     "typo-in-tool-name": {
       "ok": false,
       "error": {
         "kind": "script",
         "name": "TypeError",
-        "message": "tools.Notify does not exist. Did you mean tools.notify? ALL_TOOLS lists every tool; searchTools(query) finds tools by topic. Check for a member with \"Notify\" in tools."
+        "message": "tools.notif does not exist. Did you mean tools.notify? ALL_TOOLS lists every tool. Check for a member with \"notif\" in tools."
       },
       "output": [],
       "calls": []
