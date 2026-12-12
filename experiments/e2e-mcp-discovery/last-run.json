@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-06T07:30:52.905Z",
-  "versions": "pi-ai@1.8.0, pi-durable@1.8.0, pi-codemode@1.8.0, pi-coding-agent@1.8.0, pi-env@1.8.0",
+  "ranAt": "2026-12-12T04:19:54.642Z",
+  "versions": "pi-ai@1.10.0, pi-durable@1.10.0, pi-codemode@1.10.0, pi-coding-agent@1.10.0, pi-env@1.10.0, pi-mcp@1.10.0",
   "result": {
     "lookup codemode deepseek-flash #1": {
       "exposure": "codemode",
@@ -8,19 +8,22 @@
       "exitCode": 0,
       "correct": true,
       "turns": 3,
-      "inputTokens": 3067,
-      "cacheReadTokens": 5120,
-      "outputTokens": 145,
-      "costUsd": 0.0011,
+      "inputTokens": 2122,
+      "cacheReadTokens": 5632,
+      "outputTokens": 141,
+      "costUsd": 0.0008,
       "steps": [
-        "codemode: const tools = await searchTools(\"customer\", { namespace: \"shop\" });\nconsole.log(tools);",
+        "codemode: return await api(\"mcp__shop\")",
         "codemode: const r = await tools.mcp__shop__get_customer({ id: \"C16\" });\nreturn r;"
       ],
+      "lookups": {
+        "api": 1
+      },
       "emptyObjectResults": 0,
       "parameterRedefinitionErrors": 0,
       "truncatedOutputs": 0,
       "toolsAddedMidConversation": [],
-      "answer": "C16 (\"Customer 16\") is on the **basic** tier."
+      "answer": "Customer **C16** (name: \"Customer 16\") is on the **basic** tier."
     },
     "lookup codemode deepseek-flash #2": {
       "exposure": "codemode",
@@ -28,19 +31,22 @@
       "exitCode": 0,
       "correct": true,
       "turns": 3,
-      "inputTokens": 2998,
-      "cacheReadTokens": 5248,
-      "outputTokens": 161,
-      "costUsd": 0.0011,
+      "inputTokens": 2115,
+      "cacheReadTokens": 5632,
+      "outputTokens": 133,
+      "costUsd": 0.0008,
       "steps": [
-        "codemode: const tools_ = await searchTools(\"shop customer\", { limit: 20 });\ntext(JSON.stringify(tools_, null, 2));",
-        "codemode: const r = await tools.mcp__shop__get_customer({ id: \"C16\" });\ntext(JSON.stringify(r, null, 2));"
+        "codemode: return await api(\"mcp__shop\")",
+        "codemode: const r = await tools.mcp__shop__get_customer({ id: \"C16\" });\nreturn r;"
       ],
+      "lookups": {
+        "api": 1
+      },
       "emptyObjectResults": 0,
       "parameterRedefinitionErrors": 0,
       "truncatedOutputs": 0,
       "toolsAddedMidConversation": [],
-      "answer": "**C16** — \"Customer 16\" — tier: **basic**."
+      "answer": "Customer **C16** (\"Customer 16\") is on the **basic** tier."
     },
     "lookup tool_search deepseek-flash": {
       "exposure": "deferred",
@@ -48,14 +54,15 @@
       "exitCode": 0,
       "correct": true,
       "turns": 3,
-      "inputTokens": 2554,
-      "cacheReadTokens": 4096,
-      "outputTokens": 115,
-      "costUsd": 0.0009,
+      "inputTokens": 2125,
+      "cacheReadTokens": 4608,
+      "outputTokens": 112,
+      "costUsd": 0.0008,
       "steps": [
-        "tool_search({\"query\":\"shop backend get customer by id, customer details tier\"})",
+        "tool_search({\"query\":\"shop customer lookup by id\"})",
         "mcp__shop__get_customer({\"id\":\"C16\"})"
       ],
+      "lookups": {},
       "emptyObjectResults": 0,
       "parameterRedefinitionErrors": 0,
       "truncatedOutputs": 0,
@@ -63,7 +70,7 @@
         "mcp__shop__get_customer",
         "mcp__shop__list_orders"
       ],
-      "answer": "**C16** — Customer 16, tier: **basic**."
+      "answer": "Customer C16 (\"Customer 16\") is on the **basic** tier."
     },
     "lookup codemode deepseek-v4-pro #1": {
       "exposure": "codemode",
@@ -71,19 +78,22 @@
       "exitCode": 0,
       "correct": true,
       "turns": 3,
-      "inputTokens": 3000,
-      "cacheReadTokens": 5504,
-      "outputTokens": 263,
-      "costUsd": 0.0052,
+      "inputTokens": 2930,
+      "cacheReadTokens": 5120,
+      "outputTokens": 194,
+      "costUsd": 0.0049,
       "steps": [
-        "codemode: const tools = await searchTools(\"shop\", {});\nreturn tools.map(t => t.name + \" :: \" + (t.description||\"\")).join(\"\\n\");",
-        "codemode: const r = await tools.mcp__shop__get_customer({ id: \"C16\" });\nreturn JSON.stringify(r, null, 2);"
+        "codemode: return await api(\"mcp__shop\")",
+        "codemode: const r = await tools.mcp__shop__get_customer({ id: \"C16\" });\nreturn r;"
       ],
+      "lookups": {
+        "api": 1
+      },
       "emptyObjectResults": 0,
       "parameterRedefinitionErrors": 0,
       "truncatedOutputs": 0,
       "toolsAddedMidConversation": [],
-      "answer": "Customer C16 is **\"Customer 16\"** and their tier is **basic**."
+      "answer": "Customer **C16** (\"Customer 16\") has tier: **basic**."
     },
     "lookup codemode deepseek-v4-pro #2": {
       "exposure": "codemode",
@@ -91,19 +101,22 @@
       "exitCode": 0,
       "correct": true,
       "turns": 3,
-      "inputTokens": 3031,
-      "cacheReadTokens": 5504,
-      "outputTokens": 215,
-      "costUsd": 0.0051,
+      "inputTokens": 2872,
+      "cacheReadTokens": 5120,
+      "outputTokens": 162,
+      "costUsd": 0.0047,
       "steps": [
-        "codemode: const tools = await searchTools(\"shop\");\nreturn JSON.stringify(tools, null, 2);",
-        "codemode: const r = await tools.mcp__shop__get_customer({ id: \"C16\" });\nreturn JSON.stringify(r, null, 2);"
+        "codemode: return await api(\"mcp__shop\");",
+        "codemode: return await tools.mcp__shop__get_customer({ id: \"C16\" });"
       ],
+      "lookups": {
+        "api": 1
+      },
       "emptyObjectResults": 0,
       "parameterRedefinitionErrors": 0,
       "truncatedOutputs": 0,
       "toolsAddedMidConversation": [],
-      "answer": "Customer **C16** (Customer 16) has tier: **basic**."
+      "answer": "Customer C16 is **Customer 16**, and their tier is **basic**."
     },
     "lookup tool_search deepseek-v4-pro": {
       "exposure": "deferred",
@@ -111,14 +124,15 @@
       "exitCode": 0,
       "correct": true,
       "turns": 3,
-      "inputTokens": 2515,
-      "cacheReadTokens": 4352,
-      "outputTokens": 129,
-      "costUsd": 0.004,
+      "inputTokens": 1724,
+      "cacheReadTokens": 5248,
+      "outputTokens": 137,
+      "costUsd": 0.003,
       "steps": [
-        "tool_search({\"query\":\"look up customer by id tier shop\"})",
+        "tool_search({\"query\":\"shop backend customer lookup tier\"})",
         "mcp__shop__get_customer({\"id\":\"C16\"})"
       ],
+      "lookups": {},
       "emptyObjectResults": 0,
       "parameterRedefinitionErrors": 0,
       "truncatedOutputs": 0,
@@ -126,7 +140,7 @@
         "mcp__shop__get_customer",
         "mcp__shop__list_orders"
       ],
-      "answer": "Customer C16 has tier **basic**."
+      "answer": "Customer C16 (Customer 16) has tier **basic**."
     },
     "refunds codemode deepseek-v4-pro": {
       "exposure": "codemode",
@@ -134,21 +148,24 @@
       "exitCode": 0,
       "correct": true,
       "turns": 5,
-      "inputTokens": 16691,
-      "cacheReadTokens": 25984,
-      "outputTokens": 874,
-      "costUsd": 0.0266,
+      "inputTokens": 16813,
+      "cacheReadTokens": 39168,
+      "outputTokens": 740,
+      "costUsd": 0.0268,
       "steps": [
-        "codemode: const tools = await searchTools('', { namespace: 'mcp__shop' });\nreturn JSON.stringify(tools, null, 2);",
-        "codemode: let out = {};\ntry { out.ns = await describeNamespace('mcp__shop'); } catch (e) { out.nsErr = String(e); }\ntry { out.tool…",
-        "codemode: const res = await tools.mcp__shop__list_orders({});\nreturn JSON.stringify(res, null, 2);",
-        "codemode: const res = await tools.mcp__shop__list_orders({});\nconst text = res.content[0].text;\nconst orders = JSON.parse(text).or…"
+        "codemode: return await api(\"mcp__shop\")",
+        "codemode: const res = await tools.mcp__shop__list_orders({});\nreturn res;",
+        "codemode: const res = await tools.mcp__shop__list_orders({});\nconst text = res.content.find(c => c.type === \"text\").text;\nconst or…",
+        "codemode: const res = await tools.mcp__shop__get_customer({ id: \"C36\" });\nreturn res.content.find(c => c.type === \"text\").text;"
       ],
+      "lookups": {
+        "api": 1
+      },
       "emptyObjectResults": 0,
       "parameterRedefinitionErrors": 0,
       "truncatedOutputs": 1,
       "toolsAddedMidConversation": [],
-      "answer": "**Total USD of refunded orders:** $152,100 (600 refunded orders out of 3,000).\n\n**Customer with the largest refunded total:** Customer 16 (id `C16`), tier **basic**, with $19,575 in refunds."
+      "answer": "I queried the shop backend and computed the results.\n\n**Total USD amount of refunded orders:** $152,100 (600 refunded orders)\n\n**Customer with the largest refunded total:** There's a tie at the top — both at $19,575:\n- **Customer 16** (C16) — tier: **basic**\n- **Customer 36** (C36) — tier: **gold**\n…"
     }
   }
 }

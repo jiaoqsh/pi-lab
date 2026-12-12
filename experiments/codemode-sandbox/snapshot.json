@@ -57,7 +57,7 @@
       "output": [],
       "calls": []
     },
-    "typo-in-tool-name": {
+    "tool-name-in-other-case": {
       "ok": true,
       "value": "sent",
       "storeWrites": {
@@ -68,6 +68,16 @@
       "calls": [
         "notify:ok"
       ]
+    },
+    "typo-in-tool-name": {
+      "ok": false,
+      "error": {
+        "kind": "script",
+        "name": "TypeError",
+        "message": "tools.notif does not exist. Did you mean tools.notify? ALL_TOOLS lists every tool. Check for a member with \"notif\" in tools."
+      },
+      "output": [],
+      "calls": []
     },
     "allSettled-partial-failure": {
       "ok": true,

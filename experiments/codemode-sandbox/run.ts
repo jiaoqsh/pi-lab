@@ -98,7 +98,9 @@ await scenario(
 	`return "resume after " + load("cursor");`,
 	first.result.ok ? first.result.storeWrites.set : {},
 );
-await scenario("typo-in-tool-name", `return await tools.Notify({ text: "hi" });`);
+// Differs from `notify` only in case: the call goes through since 1.9.0. A real typo still fails with a hint.
+await scenario("tool-name-in-other-case", `return await tools.Notify({ text: "hi" });`);
+await scenario("typo-in-tool-name", `return await tools.notif({ text: "hi" });`);
 await scenario(
 	"allSettled-partial-failure",
 	`const results = await Promise.allSettled([tools.notify({ text: "deploy started" }), tools.notify({ text: "please fail" })]);

@@ -4,13 +4,14 @@
 
 **What the experiment does.** It drives `CodemodeSandbox` from `@earendil-works/pi-codemode` directly with fake tools (one returns 5000 issues after 1 s) and records how each scenario ends. No model is involved.
 
-## Findings (pi 1.0.0 to 1.8.0)
+## Findings (pi 1.0.0 to 1.10.0)
 
 | Scenario | Result | Why |
 |---|---|---|
 | Two 1 s calls in `Promise.all` | Done in about one call's time; 10,000 rows filtered to a 2-line summary | Calls are promises the host runs concurrently; only the script's output reaches the model |
 | `store()` then `load()` in a later execution | `storeWrites` returned, read back next time | The sandbox keeps no state; the host persists writes (pi appends a `codemode-store` session entry) |
-| `tools.Notify` (typo) | `Did you mean tools.notify?` | `tools` is a `Proxy` that fuzzy-matches unknown members |
+| `tools.Notify` (the tool is `notify`) | until 1.8.0: `Did you mean tools.notify?`. 1.9.0: calls `notify` | `tools` is a `Proxy`; since 1.9.0 a name that differs from exactly one member only in case and punctuation is that member (below) |
+| `tools.notif` (typo) | `Did you mean tools.notify?` | The proxy suggests members that contain the name or are contained in it |
 | Uncaught error after a successful call | Output before the error is kept; the call is not undone | Tool calls are real side effects |
 | `typeof process`, `fetch`, `setTimeout` | all `undefined` | QuickJS compiled to wasm, no Node APIs |
 | `await new Promise(() => {})` | Fails immediately, no timeout wait | With no timers and no pending call, nothing can ever settle it |
@@ -41,8 +42,18 @@ Source (v1.0.0): [`runtime/worker.ts`](https://github.com/earendil-works/pi/blob
 The `missing-await-stringify` and `declare-tools-variable` rows matter in practice: in [e2e-mcp-discovery](../e2e-mcp-discovery/NOTES.md) DeepSeek runs that used codemode wrote `searchTools(...)` without `await` and got `{}`, or named a variable `tools` and got a SyntaxError.
 
 - **The description.** pi 1.0's prompt shrink (commit `6f1072cc0`) removed "resolves to" and `await searchTools(query)` from the codemode tool description. pi 1.1.0 put the `await`s back ([e2e-mcp-discovery](../e2e-mcp-discovery/NOTES.md#history-the-missing-await-ab-test): 13/20 runs serialized a promise before, 0/20 after).
-- **The sandbox.** A promise still serializes to `"{}"` with no error (this scenario, unchanged through 1.8.0). A local patch that makes `Promise.prototype.toJSON` throw an "add await" hint fixed recovery in one turn; it was not upstreamed (low impact).
+- **The sandbox.** A promise still serializes to `"{}"` with no error (this scenario, unchanged through 1.10.0). A local patch that makes `Promise.prototype.toJSON` throw an "add await" hint fixed recovery in one turn; it was not upstreamed (low impact).
 - **`const tools`.** Fixed in 1.8.0 (commit `771a327f9`, [#11878](https://github.com/earendil-works/pi/pull/11878)): "a local declaration now shadows the global like any other name". It had cost about half of the DeepSeek runs a turn with either description.
+
+## Changed in 1.9.0
+
+`tools.Notify({ text: "hi" })` now calls `notify` instead of failing with `Did you mean tools.notify?` (commit `3b308631d`). The pi-codemode changelog:
+
+> A member that differs from exactly one member only in case and punctuation is that member: `tools.Bash` calls `tools.bash`, as models trained on other harnesses write it, instead of failing with "Did you mean".
+
+The commit message gives the reason: Claude models write Claude Code's tool names, and on one of pi's evals 5 of 8 runs failed on `tools.Bash`. The call is recorded under the tool's real name (`notify:ok`).
+
+A real typo still fails, so `typo-in-tool-name` now uses `tools.notif`; the old script became `tool-name-in-other-case`. The hint after the suggestion changed too: it no longer names `searchTools()`, which a host may not have, but `api("<name>")` when the host declares `api` and `ALL_TOOLS` otherwise (this experiment declares no `api`).
 
 ## Changed in 1.8.0
 
@@ -52,7 +63,6 @@ The `missing-await-stringify` and `declare-tools-variable` rows matter in practi
 
 ## Watch on upgrades
 
-Added in pi 1.0.4: the `patch-builtin` scenario, after pi froze built-ins. Added on 1.8.0: `badRef` in the declarations and the `non-finite-output` scenario, for two 1.5.1 fixes.
-
+Added in pi 1.0.4: the `patch-builtin` scenario, after pi froze built-ins. Added on 1.8.0: `badRef` in the declarations and the `non-finite-output` scenario, for two 1.5.1 fixes. Added on 1.10.0: `tool-name-in-other-case`, split from `typo-in-tool-name`.
 
 The `missing-await-stringify` and `declare-tools-variable` scenarios change if pi improves these errors. Any change to the error texts, the timeout mechanism, or the declaration rendering shows up in `snapshot.json`.
