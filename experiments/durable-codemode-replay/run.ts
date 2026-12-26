@@ -9,7 +9,6 @@ import { spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
-import type { ToolResultMessage } from "@earendil-works/pi-ai";
 import { num, obj } from "@earendil-works/pi-schema";
 import { createModels } from "@earendil-works/pi-ai/models";
 import { fauxAssistantMessage, fauxProvider, fauxText, fauxToolCall } from "@earendil-works/pi-ai/providers/faux";
@@ -90,9 +89,11 @@ async function child(directory: string, mode: Mode, phase: Phase): Promise<void>
 	const submission = await root.submit({ type: "input", content: "Run the steps", requestId: "steps-1" }, context);
 	const settled = await submission.wait(context);
 	const entries = await root.entries({}, 50, undefined, context);
-	const message = [...entries.items].reverse().find((entry) => ToolResultEntry.is(entry))?.model?.[0] as
-		| ToolResultMessage<CodemodeToolDetails>
-		| undefined;
+	const model = [...entries.items].reverse().find((entry) => ToolResultEntry.is(entry))?.model?.[0];
+	const message = model?.role === "toolResult" ? model : undefined;
+	// Only `details` is cast: casting the whole message to ToolResultMessage<CodemodeToolDetails> makes TypeScript
+	// compare the recursive JsonObject in CodemodeNestedCall.subject (pi 1.11.0) and fail with TS2589.
+	const details = message?.details as CodemodeToolDetails | undefined;
 	const tasks = (await harness.commit((tx) => tx.scanTasks({ kind: ToolTask.definition.name }, 100), context)).items;
 	await harness.close(context);
 	await sandbox.close();
@@ -104,7 +105,7 @@ async function child(directory: string, mode: Mode, phase: Phase): Promise<void>
 				isError: message.isError,
 				// Without the wall time, which differs between runs.
 				text: text.replace(/^Wall time .*\n/m, ""),
-				calls: message.details?.calls.map((call) => `${call.name} ${call.args}: ${call.status}`),
+				calls: details?.calls.map((call) => `${call.name} ${call.args}: ${call.status}`),
 			},
 			nestedToolTasks: tasks.filter((task) => (task.input as ToolTaskInput).kind === "nested").length,
 		}),
