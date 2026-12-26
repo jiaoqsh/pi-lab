@@ -12,14 +12,14 @@
 		"ui": "node ui/server.ts"
 	},
 	"dependencies": {
-		"@earendil-works/chord": "1.11.0",
-		"@earendil-works/pi-ai": "1.11.0",
-		"@earendil-works/pi-codemode": "1.11.0",
-		"@earendil-works/pi-coding-agent": "1.11.0",
-		"@earendil-works/pi-durable": "1.11.0",
-		"@earendil-works/pi-env": "1.11.0",
-		"@earendil-works/pi-mcp": "1.11.0",
-		"@earendil-works/pi-schema": "1.11.0",
+		"@earendil-works/chord": "1.12.0",
+		"@earendil-works/pi-ai": "1.12.0",
+		"@earendil-works/pi-codemode": "1.12.0",
+		"@earendil-works/pi-coding-agent": "1.12.0",
+		"@earendil-works/pi-durable": "1.12.0",
+		"@earendil-works/pi-env": "1.12.0",
+		"@earendil-works/pi-mcp": "1.12.0",
+		"@earendil-works/pi-schema": "1.12.0",
 		"highlight.js": "11.12.0",
 		"marked": "18.0.14"
 	},
